@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "engineering.hansen"
-version = "1.2"
+version = "1.3"
 val osName = System.getProperty("os.name").lowercase()
 
 application {

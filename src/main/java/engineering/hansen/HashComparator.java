@@ -11,6 +11,7 @@ import java.awt.*;
 import java.awt.datatransfer.Clipboard;
 import java.awt.datatransfer.StringSelection;
 import java.util.Objects;
+import java.util.regex.Pattern;
 
 public class HashComparator extends JPanel {
     final int SZ = 64;
@@ -20,6 +21,7 @@ public class HashComparator extends JPanel {
     final FlatSVGIcon okIcon = new FlatSVGIcon(Objects.requireNonNull(this.getClass().getResource("/icons/ok.svg"))).derive(SZ, SZ);
     final FlatSVGIcon badIcon = new FlatSVGIcon(Objects.requireNonNull(this.getClass().getResource("/icons/bad.svg"))).derive(SZ, SZ);
     final JButton copy = new JButton();
+    final Pattern pattern = Pattern.compile("^\\s*([a-zA-Z0-9_-]+:)?\\s*([a-fA-F0-9]+)\\s*$");
 
     JTextField getData() {
         return data;
@@ -68,9 +70,8 @@ public class HashComparator extends JPanel {
 
         Runnable update = () -> {
             String actual = data.getText().replace(" ", "");
-            String expected = exemplar.getText().replace(" ", "");
-            boolean matches = actual.equalsIgnoreCase(expected);
-            var icon = matches ? okIcon : badIcon;
+            var matcher = pattern.matcher(exemplar.getText().replace(" ", ""));
+            var icon = (matcher.matches() && actual.equalsIgnoreCase(matcher.group(2))) ? okIcon : badIcon;
             SwingUtilities.invokeLater(() -> okBad.setIcon(icon));
         };
         var listener = new DocumentListener() {
