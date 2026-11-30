@@ -10,9 +10,33 @@ import javax.swing.text.BadLocationException;
 import javax.swing.text.DocumentFilter;
 import java.awt.*;
 import java.io.IOException;
+import java.util.Properties;
 
 public class AllTabs {
     private static Font baseFont;
+    private static String version;
+
+    /**
+     * The application version, as set in build.gradle.kts. Gradle writes it
+     * into /version.properties at build time.
+     */
+    public static String getVersion() {
+        if (version == null) {
+            version = loadVersion();
+        }
+        return version;
+    }
+
+    private static String loadVersion() {
+        try (var in = AllTabs.class.getResourceAsStream("/version.properties")) {
+            if (in == null) return "unknown";
+            var props = new Properties();
+            props.load(in);
+            return props.getProperty("version", "unknown");
+        } catch (IOException e) {
+            return "unknown";
+        }
+    }
 
     public static Font getMonospaceFont(float pointSize) {
         if (baseFont == null) {

@@ -15,24 +15,46 @@ import java.util.regex.Pattern;
 
 public class HashComparator extends JPanel {
     final int SZ = 64;
-    final JTextField data = new JTextField();
-    final JTextField exemplar = new JTextField();
+    final JTextArea data = makeHashArea();
+    final JTextArea exemplar = makeHashArea();
     final JLabel okBad = new JLabel();
     final FlatSVGIcon okIcon = new FlatSVGIcon(Objects.requireNonNull(this.getClass().getResource("/icons/ok.svg"))).derive(SZ, SZ);
     final FlatSVGIcon badIcon = new FlatSVGIcon(Objects.requireNonNull(this.getClass().getResource("/icons/bad.svg"))).derive(SZ, SZ);
     final JButton copy = new JButton();
     final Pattern pattern = Pattern.compile("^\\s*([a-zA-Z0-9_-]+:)?\\s*([a-fA-F0-9]+)\\s*$");
 
-    JTextField getData() {
+    JTextArea getData() {
         return data;
     }
 
-    JTextField getExemplar() {
+    JTextArea getExemplar() {
         return exemplar;
     }
 
     JButton getCopy() {
         return copy;
+    }
+
+    /**
+     * A text area that word-wraps hashes at the spaces formatHash() inserts
+     * between 8-digit blocks, so the whole hash is visible without horizontal
+     * scrolling. Tab/Shift-Tab move focus instead of inserting a tab.
+     */
+    private static JTextArea makeHashArea() {
+        var area = new JTextArea(4, 0);
+        area.setLineWrap(true);
+        area.setWrapStyleWord(true);
+        area.setFocusTraversalKeys(KeyboardFocusManager.FORWARD_TRAVERSAL_KEYS, null);
+        area.setFocusTraversalKeys(KeyboardFocusManager.BACKWARD_TRAVERSAL_KEYS, null);
+        return area;
+    }
+
+    private static JScrollPane wrapInScrollPane(JTextArea area, String title) {
+        var scroll = new JScrollPane(area,
+                ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
+                ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        scroll.setBorder(new TitledBorder(title));
+        return scroll;
     }
 
     HashComparator() {
@@ -55,10 +77,8 @@ public class HashComparator extends JPanel {
         exemplar.setToolTipText("Enter the hash to match against here");
         ((AbstractDocument) exemplar.getDocument()).setDocumentFilter(AllTabs.hexOrSpaceFilter());
 
-        var scrData = new JScrollPane(data);
-        var scrExem = new JScrollPane(exemplar);
-        scrData.setBorder(new TitledBorder("Hash value"));
-        scrExem.setBorder(new TitledBorder("Expected hash value"));
+        var scrData = wrapInScrollPane(data, "Hash value");
+        var scrExem = wrapInScrollPane(exemplar, "Expected hash value");
         add(okBad, BorderLayout.WEST);
         add(copy, BorderLayout.EAST);
 

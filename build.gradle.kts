@@ -2,11 +2,11 @@ import java.io.ByteArrayOutputStream
 
 plugins {
     id("java")
-    id("org.beryx.jlink") version "4.1.0"
+    id("org.beryx.jlink") version "4.2.0"
 }
 
 group = "engineering.hansen"
-version = "1.3"
+version = "1.4"
 val osName = System.getProperty("os.name").lowercase()
 
 application {
@@ -19,16 +19,25 @@ repositories {
 }
 
 dependencies {
-    implementation("com.formdev:flatlaf:3.7.2")
-    implementation("com.formdev:flatlaf-extras:3.7.2")
-    implementation("com.github.weisj:jsvg:2.1.0")
-    implementation("org.bouncycastle:bcprov-jdk18on:1.84")
+    implementation("com.formdev:flatlaf:3.8")
+    implementation("com.formdev:flatlaf-extras:3.8")
+    implementation("com.github.weisj:jsvg:2.2.0")
+    implementation("org.bouncycastle:bcprov-jdk18on:1.87")
     implementation("org.apache.commons:commons-csv:1.14.1")
+}
+
+// Stamp the project version into version.properties so the app can read it
+// at runtime (see AllTabs.getVersion()).
+tasks.processResources {
+    inputs.property("version", project.version)
+    filesMatching("version.properties") {
+        expand("version" to project.version)
+    }
 }
 
 java {
     toolchain {
-        languageVersion.set(JavaLanguageVersion.of(26))
+        languageVersion.set(JavaLanguageVersion.of(27))
     }
 }
 

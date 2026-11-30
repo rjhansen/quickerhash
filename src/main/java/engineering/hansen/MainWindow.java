@@ -46,12 +46,12 @@ public class MainWindow extends JFrame {
     void showAbout() {
         JOptionPane.showMessageDialog(this,
                 """
-                        QuickerHash 1.3 is a simple, effective tool for computing hashes.
-                        
+                        QuickerHash %s is a simple, effective tool for computing hashes.
+
                         Copyright ©️ 2026, Robert J. Hansen <rob@hansen.engineering>.
-                        
+
                         This is Free Software: you may use it, share it, and change it
-                        under terms of the Apache 2.0 License.""",
+                        under terms of the Apache 2.0 License.""".formatted(AllTabs.getVersion()),
                 "About QuickerHash",
                 JOptionPane.INFORMATION_MESSAGE);
     }
@@ -89,9 +89,16 @@ public class MainWindow extends JFrame {
             fileTab.hashBox.addItem(hash);
             directoryTab.hashBox.addItem(hash);
         }
-        textTab.hashBox.setSelectedIndex(0);
-        fileTab.hashBox.setSelectedIndex(0);
-        directoryTab.hashBox.setSelectedIndex(0);
+        // Prefer a modern, widely used default; otherwise fall back to the first entry.
+        var preferred = java.util.stream.Stream.of("SHA-256", "SHA-512", "SHA3-256", "SHA3-512")
+                .filter(hashes::contains)
+                .findFirst();
+        for (var box : java.util.List.of(textTab.hashBox, fileTab.hashBox, directoryTab.hashBox)) {
+            if (preferred.isPresent())
+                box.setSelectedItem(preferred.get());
+            else
+                box.setSelectedIndex(0);
+        }
     }
 
     private void refreshTextTabHash() {
